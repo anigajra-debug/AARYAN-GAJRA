@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Tickets - Booking Analytics</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="company-name">Live<span style="color:white;">Tickets</span></div>
+                <ul class="nav-links">
+                    <li><a href="index.html#home">Home</a></li>
+                    <li><a href="index.html#about">About Us</a></li>
+                    <li><a href="index.html#contact-section">Contact Us</a></li> 
+                    <li><a href="index.html#bookings">My Bookings</a></li>
+                </ul>
+                <a href="index.html" class="auth-button" style="background-color: #f39c12; border: none;">Go to Events</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="analytics-section" class="content-section" style="padding-top: 60px; padding-bottom: 80px; min-height: 80vh;">
+            <div class="container">
+                <h2><i class="fas fa-chart-bar"></i> Booking Analytics by Category</h2>
+                <p id="totalTicketsSummary" style="text-align: center; margin-bottom: 30px; font-size: 1.2em; color: #2ecc71;">Loading summary...</p>
+
+                <div id="chartContainer" style="max-width: 800px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: none;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+
+                <p id="analyticsMessage" style="text-align: center; margin-top: 50px; font-size: 1.2em; color: #e74c3c; display: none;">No booking data available to display the chart. Please book some tickets first!</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 LiveTickets. All rights reserved. | Developed in India.</p>
+        </div>
+    </footer>
+
+    <script>
+     
+        function drawCategoryChart() {
+            const chartContainer = document.getElementById('chartContainer');
+            const analyticsMessage = document.getElementById('analyticsMessage');
+            const totalTicketsSummary = document.getElementById('totalTicketsSummary');
+
+            
+            const ALL_EVENTS = JSON.parse(localStorage.getItem('ALL_EVENTS_CACHE') || '[]');
+            const bookedEvents = JSON.parse(localStorage.getItem('bookedEvents') || '{}');
+
+            let totalTicketsBooked = 0;
+            const categoryTickets = {};
+            
+
+            
+            for (const eventId in bookedEvents) {
+                const quantity = bookedEvents[eventId];
+                totalTicketsBooked += quantity;
+
+                if (quantity > 0) {
+                    
+                    const event = ALL_EVENTS.find(e => String(e.id) === eventId);
+                    if (event) {
+                        
+                        const category = event.category.charAt(0).toUpperCase() + event.category.slice(1);
+                        categoryTickets[category] = (categoryTickets[category] || 0) + quantity;
+                    }
+                }
+            }
+
+           
+            const labels = Object.keys(categoryTickets).sort();
+            const data = labels.map(label => categoryTickets[label]);
+            
+           
+            const chartColors = [
+                'rgba(44, 62, 80, 0.8)',      
+                'rgba(46, 204, 113, 0.8)',    
+                'rgba(52, 152, 219, 0.8)',    
+                'rgba(230, 126, 34, 0.8)',    
+                'rgba(155, 89, 182, 0.8)',    
+                'rgba(255, 193, 7, 0.8)'      
+            ];
+
+            if (data.length > 0) {
+                chartContainer.style.display = 'block';
+                analyticsMessage.style.display = 'none';
+                
+                totalTicketsSummary.textContent = `Total Tickets Booked Across All Categories: ${totalTicketsBooked}`;
+                totalTicketsSummary.style.color = '#2ecc71';
+
+                
+                const ctx = document.getElementById('categoryChart').getContext('2d');
+
+              
+                if (window.categoryChartInstance) {
+                    window.categoryChartInstance.destroy();
+                }
+
+                window.categoryChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels, 
+                        datasets: [{
+                            label: 'Tickets Booked',
+                            data: data, 
+                            backgroundColor: data.map((d, i) => chartColors[i % chartColors.length]), 
+                            borderColor: 'rgba(44, 62, 80, 1)', 
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        animation: {
+                            duration: 1500, 
+                            easing: 'easeInOutQuad' 
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Number of Tickets'
+                                },
+                                ticks: {
+                                    precision: 0 
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            title: {
+                                display: true,
+                                text: 'Tickets Booked by Event Category'
+                            }
+                        }
+                    }
+                });
+
+            } else {
+                chartContainer.style.display = 'none';
+                analyticsMessage.style.display = 'block';
+                analyticsMessage.textContent = "No booking data available to display the chart. Please book some tickets first!";
+                totalTicketsSummary.textContent = `Total Tickets Booked: 0`;
+                totalTicketsSummary.style.color = '#95a5a6';
+            }
+        }
+
+       
+        document.addEventListener('DOMContentLoaded', drawCategoryChart);
+       
+
+
+
+    </script>
+</body>
+</html>

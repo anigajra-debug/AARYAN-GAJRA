@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Tickets - Book Your Events</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="company-name">Live<span style="color:white;">Tickets</span></div>
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#contact-section">Contact Us</a></li>
+                      <li><a href="analytics.html">Analytics</a></li>
+                    <li><a href="#bookings" id="myBookingsNav">My Bookings</a></li>
+                </ul>
+                <div class="auth-container">
+                    <span class="logged-in-user" id="userNameDisplay" style="display: none;"></span>
+                    <button class="auth-button" id="authButton">Sign In / Log In</button>
+                    <button class="auth-button" id="logoutButton" style="display: none;">Logout</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <form id="authForm" class="auth-form">
+                <h3 id="authTitle">Sign Up</h3>
+                <input type="text" id="firstName" placeholder="First Name" required>
+                <input type="text" id="lastName" placeholder="Last Name">
+                <input type="tel" id="phoneNumber" placeholder="Phone Number (10 digits)" 
+                       pattern="[0-9]{10}" maxlength="10" title="Phone number must be exactly 10 digits" required>
+                <input type="email" id="authEmail" placeholder="Email" required>
+                <input type="password" id="authPassword" placeholder="Password (Min 6 chars, 1 Uppercase, 1 Lowercase, 1 Digit)" required>
+                <button type="submit" id="authSubmitButton">Sign Up</button>
+                <p class="toggle-auth">Already have an account? <span id="toggleLink" style="font-weight: bold;">Log In</span></p>
+                <p class="validation-msg" id="validationMessage">Error message here.</p>
+            </form>
+        </div>
+    </div>
+    
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button detail-close-button">&times;</span>
+            <div class="detail-header">
+                <h3 id="detailTitle">Event Title</h3>
+            </div>
+            <div class="detail-body">
+                <p><strong>Venue:</strong> <span id="detailVenue"></span></p>
+                <p><strong>Date:</strong> <span id="detailDate"></span></p>
+                <p><strong>Time:</strong> <span id="detailTime"></span></p>
+                <p><strong>Category:</strong> <span id="detailCategory"></span></p>
+                <p><strong>Price Per Ticket:</strong> <span id="detailPrice" style="color: #2ecc71; font-weight: bold;"></span></p>
+                
+                <p id="detailRatingLine" style="display: none;">
+                    <strong>IMDb Rating:</strong> <span id="detailRating" style="font-weight: bold; color: #f39c12;">Loading...</span>
+                </p>
+                <div class="ticket-quantity-group" id="ticketQuantityGroup">
+                    <label for="ticketQuantity">Tickets to Book (1-10):</label>
+                    <input type="number" id="ticketQuantity" value="1" min="1" max="10">
+                </div>
+                
+                <div id="totalPriceDisplay">Total: <span id="totalPriceValue">₹0 INR</span></div>
+
+                <p class="booked-message" id="isBookedMessage" style="display: none;">🎉 You have already booked <span id="bookedQuantity"></span> ticket(s) for this event!</p>
+                <button class="book-button" id="detailBookButton">Book Now</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="successMessageOverlay" style="display: none;">
+        <div id="successMessageBox">
+            <p style="margin: 0;">Your ticket is booked!</p>
+            <p style="font-size: 0.7em; font-weight: normal; margin-top: 10px;">Refreshing screen...</p>
+        </div>
+    </div>
+
+
+    <main>
+        <section id="home" class="hero-section">
+            <div class="container">
+                <h1>The Ultimate Live Event Experience</h1>
+                <p>Book tickets for movies, concerts, sports, and more, all in one place!</p>
+                <button class="explore-button" id="exploreButton">Explore All Events</button>
+            </div>
+        </section>
+
+        <section id="categoriesSection" class="categories-section">
+            <div class="container">
+                <div class="categories-list">
+                    <button class="category-button" data-category="all">All Events</button>
+                    <button class="category-button" data-category="movies">Movies</button>
+                    <button class="category-button" data-category="sports">Sports</button>
+                    <button class="category-button" data-category="concert">Live Concert</button>
+                    <button class="category-button" data-category="comedy">Stand Up Comedy</button>
+                    <button class="category-button active" data-category="kids">Kids Section</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="upcomingEventsSection" class="events-section">
+            <div class="container">
+                <h2>Upcoming Events</h2>
+                <div class="events-grid" id="eventsGrid">
+                    </div>
+            </div>
+        </section>
+        
+        <section id="bookings" class="events-section hidden" style="padding-bottom: 60px;">
+            <div class="container">
+                <h2 id="bookingsTitle">My Bookings</h2>
+                <div class="events-grid" id="myBookingsGrid">
+                    </div>
+            </div>
+        </section>
+        
+        <section class="why-choose-us-section">
+            <div class="container">
+                <h2>Why Choose Us?</h2>
+                <div class="benefits-grid">
+                    <div class="benefit-card">
+                        <i class="fas fa-ticket-alt"></i>
+                        <h4>Verified Tickets</h4>
+                        <p>100% genuine and verified tickets for all our listed events.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fas fa-mobile-alt"></i>
+                        <h4>Instant Booking</h4>
+                        <p>Fast, seamless, and secure booking in just a few taps.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fas fa-headset"></i>
+                        <h4>24/7 Support</h4>
+                        <p>Dedicated customer service available round the clock for any issues.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fas fa-piggy-bank"></i>
+                        <h4>Best Prices</h4>
+                        <p>Competitive pricing with no hidden charges or fees.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h4>Global Reach</h4>
+                        <p>Events from major cities and venues around the world.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h4>Secure Payments</h4>
+                        <p>Multiple payment options with industry-leading security protocols.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="about" class="about-section">
+            <div class="container">
+                <h2>About LiveTickets</h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <p>Launched with the vision of making event discovery and ticket booking effortless, <strong>LiveTickets</strong> has quickly become the premier platform for experiencing live entertainment.</p>
+                        <p>We believe in the power of live events to connect people, create memories, and inspire. Our curated selection spans the entire spectrum of entertainment—from blockbuster movie premieres and international sports tournaments to intimate live concerts and laugh-out-loud stand-up comedy shows.</p>
+                        <p>Our commitment is simple: provide a seamless, secure, and user-friendly platform, backed by dedicated support, so you can spend less time booking and more time enjoying the show. Thank you for choosing us to be your gateway to the world of live experiences!</p>
+                    </div>
+                    <img src="https://picsum.photos/seed/eventticket/300/300" alt="About Us Team" class="about-image">
+                </div>
+            </div>
+        </section>
+        
+        <section id="contact-section" class="contact-section">
+            <div class="container">
+                <h2>Get In Touch</h2>
+                <div class="contact-content">
+                    <div class="contact-info">
+                        <h3>Contact Information</h3>
+                        <p><i class="fas fa-map-marker-alt"></i> 123 Event Lane, Metro City, 400001</p>
+                        <p><i class="fas fa-phone-alt"></i> Phone: +91 123 456 7890</p>
+                        <p><i class="fas fa-envelope"></i> Email: support@livetickets.com</p>
+                        <p style="margin-top: 20px;">We are available 24/7 to assist you with your bookings and event queries.</p>
+                        <div class="social-icons" style="margin-top: 20px;">
+                            <a href="#" style="color: var(--secondary-color); margin-right: 15px;"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" style="color: var(--secondary-color); margin-right: 15px;"><i class="fab fa-twitter"></i></a>
+                            <a href="#" style="color: var(--secondary-color);"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                    <div class="contact-form-container">
+                        <h3>Send Us a Message</h3>
+                        <form class="contact-form" onsubmit="alert('Thank you for your message! We will get back to you shortly.'); return false;">
+                            <input type="text" placeholder="Your Name" required>
+                            <input type="email" placeholder="Your Email" required>
+                            <textarea placeholder="Your Message" rows="5" required></textarea>
+                            <button type="submit">Submit</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer id="contact">
+        <div class="container">
+            <p>&copy; 2025 LiveTickets. All rights reserved. | Developed in India.</p>
+        </div>
+    </footer>
+
+
+    <script src="script.js"></script>
+</body>
+</html>
